@@ -529,4 +529,90 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
+    // 13. CONTACT FORM VALIDATION
+    // ==========================================
+
+    const contactForm = document.getElementById("contact-form");
+
+    if (contactForm) {
+        const nameInput = document.getElementById("name");
+        const emailInput = document.getElementById("email");
+        const subjectInput = document.getElementById("subject");
+        const messageInput = document.getElementById("message");
+        const formStatus = document.getElementById("form-status");
+
+        function showError(input, message) {
+            const errorElement = document.getElementById(input.id + "-error");
+
+            errorElement.textContent = message;
+            input.setAttribute("aria-invalid", "true");
+        }
+
+        function clearError(input) {
+            const errorElement = document.getElementById(input.id + "-error");
+
+            errorElement.textContent = "";
+            input.removeAttribute("aria-invalid");
+        }
+
+        function validateField(input) {
+            const value = input.value.trim();
+
+            if (!value) {
+                showError(input, "This field is required.");
+                return false;
+            }
+
+            if (input.type === "email") {
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (!emailPattern.test(value)) {
+                    showError(input, "Please enter a valid email address.");
+                    return false;
+                }
+            }
+
+            clearError(input);
+            return true;
+        }
+
+        const fields = [
+            nameInput,
+            emailInput,
+            subjectInput,
+            messageInput
+        ];
+
+        fields.forEach(input => {
+            input.addEventListener("input", () => {
+                validateField(input);
+                formStatus.textContent = "";
+            });
+        });
+
+        contactForm.addEventListener("submit", event => {
+            event.preventDefault();
+
+            let isValid = true;
+
+            fields.forEach(input => {
+                if (!validateField(input)) {
+                    isValid = false;
+                }
+            });
+
+            if (isValid) {
+                formStatus.textContent =
+                    "Thank you! Your form passed validation.";
+
+                contactForm.reset();
+                fields.forEach(clearError);
+            } else {
+                formStatus.textContent =
+                    "Please correct the errors above.";
+            }
+        });
+    }
+
 });
